@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>24X7 Microinverter Assistant</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: sans-serif;
+      background-color: #f3f4f6;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .carousel-container, .chat-container {
+      width: 600px;
+      aspect-ratio: 1 / 1;
+      background-color: white;
+      border-radius: 1rem;
+      overflow: hidden;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    .carousel {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    .carousel img {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 0.8s ease-in-out;
+    }
+
+    .carousel img.active {
+      opacity: 1;
+      z-index: 1;
+    }
+
+    .chat-container {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .chat-header {
+      padding: 1rem;
+      font-weight: bold;
+      color: #16a34a;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .chat-messages {
+      flex: 1;
+      padding: 1rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .message {
+      padding: 0.5rem;
+      border-radius: 0.5rem;
+      max-width: 80%;
+      word-wrap: break-word;
+    }
+
+    .message.user {
+      background-color: #dcfce7;
+      align-self: flex-end;
+      text-align: right;
+    }
+
+    .message.bot {
+      background-color: #e5e7eb;
+      align-self: flex-start;
+    }
+
+    .chat-input {
+      display: flex;
+      border-top: 1px solid #e5e7eb;
+      padding: 0.5rem;
+    }
+
+    .chat-input input {
+      flex: 1;
+      padding: 0.5rem;
+      border: 1px solid #d1d5db;
+      border-radius: 0.5rem;
+    }
+
+    .chat-input button {
+      margin-left: 0.5rem;
+      background-color: #16a34a;
+      color: white;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+    }
+
+    .loading {
+      display: inline-block;
+      width: 1rem;
+      height: 1rem;
+      border: 2px solid #ccc;
+      border-top-color: #16a34a;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-left: 10px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    a {
+      color: #2563eb;
+      text-decoration: underline;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1rem;
+      font-size: 0.9rem;
+      color: #6b7280;
+      background-color: #f9fafb;
+      border-top: 1px solid #e5e7eb;
+    }
+
+    /* Mobile Styles */
+    @media (max-width: 768px) {
+      .main-wrapper {
+        flex-direction: column;
+        gap: 10px;
+        padding: 10px;
+        align-items: stretch;
+      }
+
+      .carousel-container {
+        width: 100%;
+        aspect-ratio: 1 / 1;
+        max-height: 100vw;
+      }
+
+      .chat-container {
+        width: 100%;
+        flex-grow: 1;
+        height: calc(100vh - 100vw - 70px);
+        min-height: 300px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="main-wrapper">
+    <!-- Carousel (Ad Space) -->
+    <div class="carousel-container">
+      <div class="carousel">
+        <a href="https://example.com/ad1" target="_blank">
+          <img src="ads/ad1.jpg" class="active" alt="Ad 1">
+        </a>
+        <a href="https://example.com/ad2" target="_blank">
+          <img src="ads/ad2.jpg" alt="Ad 2">
+        </a>
+        <a href="https://example.com/ad3" target="_blank">
+          <img src="ads/ad3.jpg" alt="Ad 3">
+        </a>
+      </div>
+    </div>
+
+    <!-- Chat App -->
+    <div class="chat-container">
+      <div class="chat-header">24X7 Hoymiles Microinverter Assistant</div>
+      <div class="chat-messages" id="chatMessages">
+        <div class="message bot">
+          Hi! I am Rajesh, your Hoymiles Microinverter assistant.<br><br>
+          Ask me advantages, products, datasheets, warranty, prices, troubleshooting or anything else about Hoymiles microinverter.<br><br>
+          I'll be there for you to answer with the best of my capacity!
+        </div>
+      </div>
+      <div class="chat-input">
+        <input type="text" id="userInput" placeholder="Type a message..." onkeydown="handleKey(event)" />
+        <button onclick="sendMessage()">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    ©2024-2026 Energica Solutions Private Limited | Copyright All Rights Reserved
+  </footer>
+
+  <script>
+    function handleKey(e) {
+      if (e.key === "Enter") sendMessage();
+    }
+
+    function formatMarkdown(text) {
+      text = text.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+      text = text.replace(/\[(.*?)\]\((.*?)\)/g, '<a href="$2" target="_blank">$1</a>'); // ✅ Display [text] as clickable link
+      text = text.replace(/\n\s*/g, "<br><br>");
+      text = text.replace(/【\d+:\d+†source】/g, "");
+      return text;
+    }
+
+    async function sendMessage() {
+      const input = document.getElementById('userInput');
+      const messages = document.getElementById('chatMessages');
+      const userText = input.value.trim();
+      if (!userText) return;
+
+      const userMsg = document.createElement('div');
+      userMsg.className = 'message user';
+      userMsg.textContent = userText;
+      messages.appendChild(userMsg);
+      input.value = '';
+      messages.scrollTop = messages.scrollHeight;
+
+      const botMsg = document.createElement('div');
+      botMsg.className = 'message bot';
+      botMsg.innerHTML = 'Typing<span class="loading"></span>';
+      messages.appendChild(botMsg);
+      messages.scrollTop = messages.scrollHeight;
+
+      try {
+        const res = await fetch("https://api.autoappy.com/workflows/execute/f7d9baa7-18c9-4043-b49a-f762f5dfb27a", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: userText })
+        });
+        const data = await res.json();
+        botMsg.innerHTML = formatMarkdown(data.reply || "Sorry, I couldn't understand.");
+        messages.scrollTop = messages.scrollHeight;
+      } catch (err) {
+        botMsg.innerHTML = "Error: Could not connect to GPT server.";
+      }
+    }
+
+    // Carousel logic
+    let current = 0;
+    const images = document.querySelectorAll('.carousel img');
+
+    setInterval(() => {
+      images[current].classList.remove('active');
+      current = (current + 1) % images.length;
+      images[current].classList.add('active');
+    }, 3000);
+  </script>
+</body>
+</html>
